@@ -1,8 +1,5 @@
-# zippto-night-owl-analysis
+***Description: Zippto Night Owl Analysis***
 End-to-end unit economics, data cleaning, and A/B test analysis for Zippto Night Owl (00:00–04:00 IST) across 316,981 delivered orders. Includes fixed-cost margin modeling, city-level insights, a live Streamlit dashboard, and a 1-page CFO memo.
----
-###Description: Zippto Night Owl Analysis
-
 **Project Overview**
 
 An end-to-end profitability, data quality, and A/B test analysis for **Zippto Night Owl** (a 10-minute grocery app's midnight-to-4:00 AM IST delivery service across Bengaluru, Mumbai, Gurugram, and Hyderabad). Covering 16 weeks of data (~340,249 raw order rows) since launch on **28 September 2026**, the project answers whether late-night orders are making or losing money and gives a clear, data-backed recommendation to the CFO.
