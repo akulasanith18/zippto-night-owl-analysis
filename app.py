@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 
 st.set_page_config(page_title="Zippto Night Owl Dashboard", layout="wide")
 
@@ -33,21 +32,49 @@ exp_data = pd.DataFrame({
     "Orders_Per_User": [0.6501, 0.7467],
 })
 
-# Sidebar filters
+# Sidebar filters (M5: City, Hour Band, Week, Experiment Group)
 st.sidebar.header("Filters")
+
 selected_cities = st.sidebar.multiselect(
     "Select Cities",
     options=city_data["City"].tolist(),
     default=city_data["City"].tolist(),
 )
-selected_dayparts = st.sidebar.multiselect(
-    "Select Day Part",
-    options=["Day", "Night"],
-    default=["Day", "Night"],
+
+hour_band_options = [
+    "00:00-04:00 (Night)",
+    "04:00-12:00 (Morning)",
+    "12:00-18:00 (Afternoon)",
+    "18:00-00:00 (Evening)",
+]
+selected_hour_bands = st.sidebar.multiselect(
+    "Select Hour Band",
+    options=hour_band_options,
+    default=hour_band_options,
 )
 
+week_options = [f"Week {i}" for i in range(9, 17)]
+selected_weeks = st.sidebar.multiselect(
+    "Select Week (Since Launch)",
+    options=week_options,
+    default=week_options,
+)
+
+selected_groups = st.sidebar.multiselect(
+    "Select Experiment Group",
+    options=exp_data["Group"].tolist(),
+    default=exp_data["Group"].tolist(),
+)
+
+# Apply filters
 f_city = city_data[city_data["City"].isin(selected_cities)]
-f_dp = day_night_data[day_night_data["Day_Part"].isin(selected_dayparts)]
+active_dayparts = []
+if "00:00-04:00 (Night)" in selected_hour_bands:
+    active_dayparts.append("Night")
+if any(hb != "00:00-04:00 (Night)" for hb in selected_hour_bands):
+    active_dayparts.append("Day")
+f_dp = day_night_data[day_night_data["Day_Part"].isin(active_dayparts)]
+f_exp = exp_data[exp_data["Group"].isin(selected_groups)]
 
 # Header & KPIs
 st.title("Zippto Night Owl: Profitability & Experiment Dashboard")
@@ -96,7 +123,7 @@ with c3:
 with c4:
     st.subheader("A/B Test: Night Orders per Assigned User")
     fig_exp = px.bar(
-        exp_data, x="Group", y="Orders_Per_User", text_auto=".4f", color="Group"
+        f_exp, x="Group", y="Orders_Per_User", text_auto=".4f", color="Group"
     )
     st.plotly_chart(fig_exp, use_container_width=True)
 
