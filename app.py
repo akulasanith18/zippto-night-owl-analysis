@@ -58,6 +58,7 @@ selected_weeks = st.sidebar.multiselect(
     "Select Week (Since Launch)",
     options=week_options,
     default=week_options,
+
 )
 
 selected_groups = st.sidebar.multiselect(
