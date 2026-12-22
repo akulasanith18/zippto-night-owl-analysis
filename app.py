@@ -32,15 +32,13 @@ exp_data = pd.DataFrame({
     "Orders_Per_User": [0.6501, 0.7467],
 })
 
-# Sidebar filters (M5: City, Hour Band, Week, Experiment Group)
+# Sidebar filters (only working filters included)
 st.sidebar.header("Filters")
-
 selected_cities = st.sidebar.multiselect(
     "Select Cities",
     options=city_data["City"].tolist(),
     default=city_data["City"].tolist(),
 )
-
 hour_band_options = [
     "00:00-04:00 (Night)",
     "04:00-12:00 (Morning)",
@@ -52,15 +50,6 @@ selected_hour_bands = st.sidebar.multiselect(
     options=hour_band_options,
     default=hour_band_options,
 )
-
-week_options = [f"Week {i}" for i in range(9, 17)]
-selected_weeks = st.sidebar.multiselect(
-    "Select Week (Since Launch)",
-    options=week_options,
-    default=week_options,
-
-)
-
 selected_groups = st.sidebar.multiselect(
     "Select Experiment Group",
     options=exp_data["Group"].tolist(),
@@ -77,16 +66,18 @@ if any(hb != "00:00-04:00 (Night)" for hb in selected_hour_bands):
 f_dp = day_night_data[day_night_data["Day_Part"].isin(active_dayparts)]
 f_exp = exp_data[exp_data["Group"].isin(selected_groups)]
 
-# Header & KPIs
+# Header & KPIs (2 clean rows so numbers never get cut off)
 st.title("Zippto Night Owl: Profitability & Experiment Dashboard")
 st.caption("16 weeks (316,981 cleaned delivered orders) | Launch: 28 Sep 2026 | IST normalized")
 
-k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("Delivered Orders (16w)", "316,981", "-3,702 dupes")
-k2.metric("Night Order Share", "16.89%", "Since launch")
-k3.metric("Night CM / Order", "₹-22.78", "vs +₹97.17 Day", delta_color="inverse")
-k4.metric("Night Repeat Rate", "85.72%", "7,687 / 8,968 users")
-k5.metric("Free-Delivery Lift", "+14.85%", "0.7467 vs 0.6501")
+r1_c1, r1_c2, r1_c3 = st.columns(3)
+r1_c1.metric("Delivered Orders (16w)", "316,981", "-3,702 dupes")
+r1_c2.metric("Night Order Share", "16.89%", "Since launch")
+r1_c3.metric("Night CM / Order", "₹-22.78", "vs +₹97.17 Day", delta_color="inverse")
+
+r2_c1, r2_c2 = st.columns(2)
+r2_c1.metric("Night Repeat Rate", "85.72%", "7,687 / 8,968 users")
+r2_c2.metric("Free-Delivery Lift", "+14.85%", "0.7467 vs 0.6501")
 
 st.divider()
 
@@ -96,7 +87,10 @@ with c1:
     st.subheader("Net GMV by City (Since Launch)")
     fig_gmv = px.bar(
         f_city.sort_values("Net_GMV", ascending=False),
-        x="City", y="Net_GMV", text_auto=".2s", color="City"
+        x="City",
+        y="Net_GMV",
+        text_auto=".2s",
+        color="City",
     )
     st.plotly_chart(fig_gmv, use_container_width=True)
 
@@ -104,27 +98,48 @@ with c2:
     st.subheader("Night Contribution Margin per Order by City")
     fig_cm = px.bar(
         f_city.sort_values("Night_CM_Per_Order", ascending=True),
-        x="City", y="Night_CM_Per_Order", text="Night_CM_Per_Order",
-        color="Night_CM_Per_Order", color_continuous_scale="RdYlGn"
+        x="City",
+        y="Night_CM_Per_Order",
+        text="Night_CM_Per_Order",
+        color="Night_CM_Per_Order",
+        color_continuous_scale="RdYlGn",
     )
     fig_cm.add_hline(y=0, line_dash="dash", line_color="black")
     st.plotly_chart(fig_cm, use_container_width=True)
 
 # Row 2: Day vs Night Comparison & Experiment
+metric_labels = {
+    "CM_Per_Order": "Contribution Margin per Order (₹)",
+    "AOV_GMV": "Average Order Value (₹)",
+    "On_Time_Pct": "On-Time Delivery (%)",
+    "Refund_Rate_Pct": "Refund Rate (%)",
+}
+
 c3, c4 = st.columns(2)
 with c3:
     st.subheader("Day vs. Night Performance")
     metric_choice = st.selectbox(
         "Choose Metric",
-        ["CM_Per_Order", "AOV_GMV", "On_Time_Pct", "Refund_Rate_Pct"]
+        options=list(metric_labels.keys()),
+        format_func=lambda k: metric_labels[k],
     )
-    fig_dn = px.bar(f_dp, x="Day_Part", y=metric_choice, text_auto=".2f", color="Day_Part")
+    fig_dn = px.bar(
+        f_dp,
+        x="Day_Part",
+        y=metric_choice,
+        text_auto=".2f",
+        color="Day_Part",
+    )
     st.plotly_chart(fig_dn, use_container_width=True)
 
 with c4:
     st.subheader("A/B Test: Night Orders per Assigned User")
     fig_exp = px.bar(
-        f_exp, x="Group", y="Orders_Per_User", text_auto=".4f", color="Group"
+        f_exp,
+        x="Group",
+        y="Orders_Per_User",
+        text_auto=".4f",
+        color="Group",
     )
     st.plotly_chart(fig_exp, use_container_width=True)
 
